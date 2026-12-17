@@ -1,1 +1,43 @@
 *{box-sizing:border-box}body{margin:0;background:#14252d;color:#eef2e9;font-family:system-ui;display:grid;place-items:center;min-height:100vh;padding:12px}#shell{width:min(1100px,100%);background:#1b3039;border:1px solid #50666a;border-radius:16px;overflow:hidden}header,footer{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:10px}header{font-size:12px;letter-spacing:1px}header button,.panel button{border:0;border-radius:7px;padding:8px 12px;background:#e9bd72;color:#26363a;font-weight:bold}canvas{width:100%;height:auto;display:block;image-rendering:pixelated;touch-action:none}#stage{position:relative;background:#345440}.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#10232bef;padding:20px}.hidden{display:none!important}h1{font-size:clamp(40px,8vw,72px);line-height:1;margin:8px}h1 i{color:#f2c879;font-family:Georgia;font-weight:400}.screen p{color:#c4d2c9}.screen button{margin-top:15px;padding:13px 22px;border:0;border-radius:9px;background:#e9bd72;font-weight:900;color:#27363b}.screen label{display:flex;flex-direction:column;gap:8px}.screen input{padding:10px;border-radius:8px;border:1px solid #82958a;background:#243c43;color:white}.panel{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:min(470px,90%);background:#172b34f2;border:1px solid #738a80;border-radius:12px;padding:14px}.panel p{line-height:1.5}.panel button{float:right}.touch{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none;opacity:.7}.touch button{pointer-events:auto;width:40px;height:36px;border-radius:9px;border:1px solid #d4e1d3;background:#19313bbb;color:white;touch-action:none}.dpad>button{display:block;margin:auto}.dpad div{display:flex;gap:4px}.touch #action-btn{width:54px;height:54px;border-radius:50%;background:#d9a65f;color:#26363a;font-weight:bold}#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:18px;background:#142a30e8;opacity:0;transition:.2s;font-size:12px;pointer-events:none}#toast.show{opacity:1}footer{font-size:10px;color:#9bb0a8}@media(max-width:600px){body{padding:0}#shell{border:0;border-radius:0}header{padding:9px;font-size:10px}footer{font-size:8px}}
+header button{font-size:10px;padding:7px 8px;white-space:nowrap}@media(max-width:600px){header{gap:5px}header button{font-size:8px;padding:6px 5px}#weather-btn{max-width:75px;overflow:hidden}}
+
+.panel-title{display:flex;justify-content:space-between;align-items:center}.panel-title button{float:none}
+#dialogue-choices{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#dialogue-choices button{float:none;background:#39565a;color:#edf4e9;border:1px solid #789087}
+#quest-list{padding-left:20px;line-height:1.9;font-size:13px;color:#d3e0d4}
+#quest-list li.done{color:#e9c77d;text-decoration:line-through}
+.cutscene{position:absolute;inset:0;z-index:5;background:radial-gradient(ellipse at center,#425e60f5,#101e2af7 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
+.cutscene h2{font:clamp(28px,5vw,48px) Georgia,serif;color:#f2d18a;margin:10px}
+.cutscene p{max-width:430px;line-height:1.7;color:#e0e9dd}
+.cutscene button{border:0;border-radius:9px;padding:12px 20px;background:#e9bd72;color:#26363a;font-weight:900}
+.cutscene-stars{font-size:32px;color:#f6d98b;letter-spacing:8px;animation:twinkle 1.8s infinite alternate}
+@keyframes twinkle{from{opacity:.45;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+@media(max-width:600px){#quest-btn{font-size:8px;padding:6px 5px}.cutscene{padding:18px}}
+
+#minigame{width:min(440px,88%);z-index:4}
+#fish-track{height:26px;background:#243c3c;border:2px solid #b8c9a7;border-radius:20px;position:relative;margin:22px 0;overflow:hidden}
+#fish-zone{position:absolute;left:61%;width:19%;height:100%;background:#d8bd70;opacity:.85}
+#fish-marker{position:absolute;left:0;top:0;width:9px;height:100%;background:#fff4d2;box-shadow:0 0 8px #fff}
+#mini-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+#mini-actions button{border:0;border-radius:8px;padding:10px 15px;background:#e7c27d;color:#263c38;font-weight:800}
+#mini-actions button:disabled{opacity:.45}
+.memory-grid{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:16px auto}
+.memory-grid button{height:54px;border:2px solid #c4d4b9;border-radius:9px;background:#46685b;color:#fff;font-size:20px}
+.memory-grid button.lit{background:#e8c878;color:#243c38}
+
+#achievement-list{padding-left:20px;line-height:1.9;color:#d3e0d4;font-size:13px}
+#achievement-list li.unlocked{color:#f0d18a}
+#achievement-btn{font-size:10px}
+#boss-meter{height:12px;background:#263c3b;border-radius:10px;overflow:hidden;margin:12px 0}
+#boss-fill{height:100%;width:100%;background:#d78d85;transition:width .2s}
+#mini-actions button.gold{background:#f0d18a}
+
+#gear-options,#combat-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#gear-options button,#combat-actions button,#combat-run{border:0;border-radius:8px;padding:9px 12px;background:#e7c27d;color:#263c38;font-weight:800}
+#combat-panel{width:min(420px,88%);z-index:4}
+#combat-meter{height:14px;background:#263c3b;border-radius:10px;overflow:hidden;margin:8px 0 14px}
+#combat-fill{height:100%;width:100%;background:#c97878;transition:width .2s}
+.statline{font-size:13px;color:#f2dba8}
+#ending-portrait{font-size:64px;color:#f5d48b;text-shadow:0 0 22px #ffe6a4;animation:heartBeat 1.3s infinite}
+@keyframes heartBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+.player-emote{font-size:17px}
