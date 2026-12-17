@@ -1,48 +1,31 @@
-(()=>{
-const $=id=>document.getElementById(id), screens=["start","creator","game","ending"];
-function show(id){screens.forEach(s=>$(s).classList.toggle("active",s===id))}
-const preview=$("preview").getContext("2d"), world=$("world"),ctx=world.getContext("2d");
-let player={x:320,y:230,name:"Adventurer",hair:"#392a26",shirt:"#e98b78"}, stars=0, npcNear=false,dialogueIndex=0, keys={}, collected=new Set(), last=0;
-const pickups=[{x:140,y:115},{x:490,y:100},{x:520,y:290}];
-function drawPerson(c,x,y,scale=1,shirt=player.shirt,hair=player.hair,dir="down"){
- c.save();c.translate(x,y);c.scale(scale,scale);c.fillStyle="#24342a";c.fillRect(-7,8,14,4);
- c.fillStyle="#d9a47e";c.fillRect(-5,-9,10,17);c.fillRect(-7,-5,2,5);c.fillRect(5,-5,2,5);
- c.fillStyle=shirt;c.fillRect(-7,0,14,9);c.fillRect(-9,1,3,7);c.fillRect(6,1,3,7);
- c.fillStyle=hair;c.fillRect(-6,-11,12,5);c.fillRect(-6,-8,3,4);c.fillRect(3,-8,3,4);
- c.fillStyle="#29251f";if(dir==="down"){c.fillRect(-3,-4,2,2);c.fillRect(2,-4,2,2)}else if(dir==="left")c.fillRect(-5,-4,2,2);else if(dir==="right")c.fillRect(3,-4,2,2);
- c.restore();
-}
-function previewDraw(){preview.clearRect(0,0,128,128);preview.fillStyle="#263e32";preview.fillRect(0,0,128,128);drawPerson(preview,64,70,3,player.shirt,player.hair)}
-$("hair").onchange=e=>{player.hair=e.target.value;previewDraw()};$("shirt").onchange=e=>{player.shirt=e.target.value;previewDraw()};
-$("playerName").oninput=e=>player.name=e.target.value||"Adventurer";
-$("play").onclick=()=>{show("creator");previewDraw()};
-$("enter").onclick=()=>{show("game");draw()};
-function tile(x,y,color){ctx.fillStyle=color;ctx.fillRect(x,y,32,32)}
-function draw(){
- ctx.clearRect(0,0,640,384);
- for(let y=0;y<384;y+=32)for(let x=0;x<640;x+=32){let n=((x*7+y*13)%5);tile(x,y,["#79a965","#75a260","#80ad6a","#729b5c","#7ca968"][n]);}
- // paths and pond
- ctx.fillStyle="#c4ae7b";ctx.fillRect(0,260,640,64);ctx.fillRect(285,0,64,384);
- ctx.fillStyle="#579ba0";ctx.fillRect(430,0,210,68);ctx.fillStyle="#76c0b7";for(let x=440;x<630;x+=34)ctx.fillRect(x,18,18,3);
- // trees
- for(const [x,y] of [[55,50],[95,50],[570,125],[70,340],[590,340],[385,335]]){ctx.fillStyle="#79583b";ctx.fillRect(x+12,y+20,9,22);ctx.fillStyle="#315e3e";ctx.fillRect(x,y,34,30);ctx.fillStyle="#47794a";ctx.fillRect(x+5,y-7,24,25)}
- // house
- ctx.fillStyle="#e3c58d";ctx.fillRect(220,40,145,95);ctx.fillStyle="#805044";ctx.fillRect(208,30,170,24);ctx.fillStyle="#624638";ctx.fillRect(276,85,30,50);ctx.fillStyle="#a6c4b2";ctx.fillRect(235,65,25,22);ctx.fillRect(325,65,25,22);
- // flowers
- for(let i=0;i<16;i++){let x=(i*73+23)%630,y=(i*47+150)%230;ctx.fillStyle=i%2?"#f3d477":"#f3a6a6";ctx.fillRect(x,y,4,4)}
- // NPC
- drawPerson(ctx,395,190,1.35,"#8e9fc5","#e6c77a","down");ctx.fillStyle="#fff3d6";ctx.font="11px monospace";ctx.fillText("MIRA",378,168);
- pickups.forEach((p,i)=>{if(!collected.has(i)){ctx.fillStyle="#f5d66d";ctx.beginPath();ctx.moveTo(p.x,p.y-10);ctx.lineTo(p.x+4,p.y-3);ctx.lineTo(p.x+11,p.y);ctx.lineTo(p.x+4,p.y+4);ctx.lineTo(p.x,p.y+11);ctx.lineTo(p.x-4,p.y+4);ctx.lineTo(p.x-11,p.y);ctx.lineTo(p.x-4,p.y-3);ctx.closePath();ctx.fill();ctx.fillStyle="#fff3bb";ctx.fillRect(p.x-1,p.y-6,2,5)}});
- drawPerson(ctx,player.x,player.y,1.4,player.shirt,player.hair,player.dir||"down");
- $("stars").textContent=stars;$("quest").textContent=stars>=3?"✧ Quest complete — temui Mira!":`✧ Quest: Temukan ${3-stars} bintang lagi`;
-}
-function move(dt){let dx=0,dy=0;if(keys.left||keys.ArrowLeft)dx--;if(keys.right||keys.ArrowRight)dx++;if(keys.up||keys.ArrowUp)dy--;if(keys.down||keys.ArrowDown)dy++;if(dx||dy){let l=Math.hypot(dx,dy);player.x+=dx/l*105*dt;player.y+=dy/l*105*dt;player.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up")}player.x=Math.max(20,Math.min(620,player.x));player.y=Math.max(25,Math.min(360,player.y))}
-function loop(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;if($("game").classList.contains("active")&&!$("dialog").classList.contains("hidden")){}else if($("game").classList.contains("active")){move(dt);pickups.forEach((p,i)=>{if(!collected.has(i)&&Math.hypot(player.x-p.x,player.y-p.y)<22){collected.add(i);stars++;}});npcNear=Math.hypot(player.x-395,player.y-190)<48;draw();if(stars>=3&&npcNear)$("talk").textContent="HADIAH";else $("talk").textContent=npcNear?"BICARA":"INTERAKSI"}requestAnimationFrame(loop)}
-function talk(){if(npcNear){$("speaker").textContent="Mira";$("dialogText").textContent=stars>=3?"Kamu berhasil mengumpulkan semua bintang! Ada satu kejutan lagi... Selamat ulang tahun! ❤️":"Hai, "+player.name+"! Ada tiga bintang ajaib tersembunyi di sekitar desa. Bisa bantu kumpulkan?";$("dialog").classList.remove("hidden");}else if(stars>=3){$("speaker").textContent="Mira";$("dialogText").textContent="Terima kasih sudah menyelesaikan petualangan ini. Selamat ulang tahun! ❤️";$("dialog").classList.remove("hidden")}}
-$("talk").onclick=talk;$("action").onclick=()=>{if(npcNear)talk();else {pickups.forEach((p,i)=>{if(!collected.has(i)&&Math.hypot(player.x-p.x,player.y-p.y)<38){collected.add(i);stars++}});draw()}};
-$("closeDialog").onclick=()=>{$("dialog").classList.add("hidden");if(stars>=3&&npcNear){show("ending");$("dialog").classList.add("hidden")}};
-document.querySelectorAll("[data-dir]").forEach(b=>{let d=b.dataset.dir;b.addEventListener("pointerdown",e=>{e.preventDefault();keys[d]=true});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[d]=false))});
-window.addEventListener("keydown",e=>{keys[e.key]=true});window.addEventListener("keyup",e=>keys[e.key]=false);
-$("again").onclick=()=>{stars=0;collected.clear();player.x=320;player.y=230;show("game");draw()};
-previewDraw();draw();requestAnimationFrame(loop);
-})();
+const c=document.querySelector('#game'),g=c.getContext('2d');g.imageSmoothingEnabled=false;const W=960,H=540,T=32,$=id=>document.getElementById(id);
+let world,areaId='village',area,cam={x:0,y:0},keys={},touch={},inventory=[],items=[],started=false,last=0,toastTime=0;
+let p={x:5*T,y:15*T,name:'Ari',dir:'down',frame:0,anim:0};
+const hero=new Image(),mira=new Image();hero.src='./assets/hero.png';mira.src='./assets/mira.png';
+const animator={dirs:{down:0,left:1,right:2,up:3},update(dt,moving){if(moving){this.elapsed=(this.elapsed||0)+dt;if(this.elapsed>145){this.elapsed=0;p.frame=(p.frame+1)%4;}}else p.frame=0;},draw(img,x,y){if(img.complete&&img.naturalWidth)g.drawImage(img,p.frame*32,this.dirs[p.dir]*40,32,40,x-24,y-40,48,60);}};
+async function init(){world=await(await fetch('./data/world.json')).json();area=world.areas[areaId];load();$('area-name').textContent=area.name;requestAnimationFrame(loop);}
+function loadArea(){items=(area.items||[]).map(i=>({...i,collected:inventory.includes(i.id)}));}
+function load(){try{let s=JSON.parse(localStorage.getItem('bq5'));if(s){areaId=world.areas[s.areaId]?s.areaId:'village';area=world.areas[areaId];Object.assign(p,s.player);inventory=s.inventory||[];}}catch{}loadArea();}
+function save(){localStorage.setItem('bq5',JSON.stringify({areaId,player:p,inventory}));}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');toastTime=1700;}
+$('start-btn').onclick=()=>{$('start-screen').classList.add('hidden');$('creator').classList.remove('hidden');};
+$('enter-world').onclick=()=>{p.name=$('player-name').value||'Petualang';$('creator').classList.add('hidden');started=true;toast('Temukan tiga bintang!');};
+$('bag-btn').onclick=()=>{$('inventory-content').textContent=inventory.length?inventory.join(', '):'Ransel masih kosong';$('inventory').classList.remove('hidden');};
+$('close-bag').onclick=()=>$('inventory').classList.add('hidden');$('next-dialogue').onclick=()=>$('dialogue').classList.add('hidden');$('action-btn').onclick=interact;
+document.querySelectorAll('[data-dir]').forEach(b=>{let d=b.dataset.dir;b.onpointerdown=e=>{e.preventDefault();touch[d]=true;};['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>touch[d]=false));});
+onkeydown=e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key==='Enter')interact();};onkeyup=e=>keys[e.key.toLowerCase()]=false;
+function solid(x,y){let tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=area.width||ty>=area.height)return true;return(area.obstacles||[]).some(([a,b,w,h])=>tx>=a&&tx<a+w&&ty>=b&&ty<b+h);}
+function move(dx,dy){if(!solid(p.x+dx-8,p.y-8)&&!solid(p.x+dx+8,p.y+8))p.x+=dx;if(!solid(p.x-8,p.y+dy-8)&&!solid(p.x+8,p.y+dy+8))p.y+=dy;}
+function transition(e){areaId=e.to;area=world.areas[areaId];p.x=(e.tx+.5)*T;p.y=(e.ty+.5)*T;loadArea();$('area-name').textContent=area.name;toast(area.name);save();}
+function interact(){if(!started)return;if(!$('dialogue').classList.contains('hidden')){$('dialogue').classList.add('hidden');return;}let n=area.npc;if(n&&Math.hypot(p.x-(n.x+.5)*T,p.y-(n.y+.5)*T)<60){$('speaker').textContent=n.name;$('dialogue-text').textContent=n.line;$('dialogue').classList.remove('hidden');return;}let gift=items.find(i=>i.id==='gift'&&!i.collected);if(gift&&Math.hypot(p.x-(gift.x+.5)*T,p.y-(gift.y+.5)*T)<55){let ok=['star1','star2','star3'].every(x=>inventory.includes(x));$('speaker').textContent='Hadiah Ulang Tahun';$('dialogue-text').textContent=ok?'Selamat ulang tahun! Semoga hari-harimu selalu penuh kebahagiaan. Hadiah kecil ini dibuat dengan sepenuh hati. ♥':'Kotak ini terkunci. Kumpulkan tiga bintang dulu.';if(ok){gift.collected=true;inventory.push('gift');save();}$('dialogue').classList.remove('hidden');}}
+function update(dt){if(!started||!$('dialogue').classList.contains('hidden')||!$('inventory').classList.contains('hidden'))return;let dx=0,dy=0;if(keys.w||keys.arrowup||touch.up)dy--;if(keys.s||keys.arrowdown||touch.down)dy++;if(keys.a||keys.arrowleft||touch.left)dx--;if(keys.d||keys.arrowright||touch.right)dx++;let moving=!!(dx||dy);if(moving){let l=Math.hypot(dx,dy);dx/=l;dy/=l;move(dx*155*dt/1000,dy*155*dt/1000);p.dir=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'up':'down';}animator.update(dt,moving);cam.x=Math.max(0,Math.min(area.width*T-W,p.x-W/2));cam.y=Math.max(0,Math.min(area.height*T-H,p.y-H/2));
+for(let i of items)if(!i.collected&&Math.hypot(p.x-(i.x+.5)*T,p.y-(i.y+.5)*T)<22){i.collected=true;if(!inventory.includes(i.id))inventory.push(i.id);toast('Item ditemukan: '+i.id);save();}
+for(let e of area.exits||[]){let x=p.x/T,y=p.y/T;if(x>=e.x&&x<e.x+e.w&&y>=e.y&&y<e.y+e.h){transition(e);break;}}
+$('star-count').textContent='☆ '+['star1','star2','star3'].filter(x=>inventory.includes(x)).length+'/3';if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').classList.remove('show');}}
+function draw(){g.fillStyle='#365b45';g.fillRect(0,0,W,H);let sx=Math.floor(cam.x/T),sy=Math.floor(cam.y/T);for(let y=sy;y<Math.ceil((cam.y+H)/T)+1;y++)for(let x=sx;x<Math.ceil((cam.x+W)/T)+1;x++){g.fillStyle=area.ground==='sand'?'#c9b17e':area.ground==='forest'?'#38634d':['#56845b','#5b895e','#608d61'][Math.abs((x*7+y*11+area.seed)%3)];g.fillRect(x*T-cam.x,y*T-cam.y,T,T);}
+for(let [x,y,w,h] of area.obstacles||[]){g.fillStyle='#293e36';g.fillRect(x*T-cam.x,y*T-cam.y,w*T,h*T);g.fillStyle='#496b4e';g.fillRect(x*T-cam.x+3,y*T-cam.y+3,w*T-6,5);}
+for(let d of area.decor||[]){let x=(d.x+.5)*T-cam.x,y=(d.y+.5)*T-cam.y;if(d.type==='tree'){g.fillStyle='#254638';g.fillRect(x-18,y-23,36,29);g.fillStyle='#315c40';g.fillRect(x-11,y-31,22,17);g.fillStyle='#59483a';g.fillRect(x-4,y+5,8,14);}else{g.fillStyle='#e6a7ad';g.fillRect(x-5,y-4,5,5);g.fillRect(x+2,y-7,5,5);}}
+for(let e of area.exits||[]){g.fillStyle='#e8c27a';g.fillRect(e.x*T-cam.x,e.y*T-cam.y,e.w*T,e.h*T);}
+for(let i of items)if(!i.collected){let x=(i.x+.5)*T-cam.x,y=(i.y+.5)*T-cam.y;g.fillStyle=i.id==='gift'?'#e88b9e':'#f6d77f';g.beginPath();g.moveTo(x,y-10);g.lineTo(x+8,y);g.lineTo(x,y+10);g.lineTo(x-8,y);g.fill();}
+if(area.npc){let x=(area.npc.x+.5)*T-cam.x,y=(area.npc.y+.5)*T-cam.y;g.drawImage(mira,0,0,32,40,x-24,y-40,48,60);g.fillStyle='white';g.font='13px system-ui';g.textAlign='center';g.fillText(area.npc.name,x,y-47);}animator.draw(hero,p.x-cam.x,p.y-cam.y);}
+function loop(t){let dt=Math.min(40,t-last||16);last=t;update(dt);draw();requestAnimationFrame(loop);}init().catch(console.error);
