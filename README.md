@@ -1,18 +1,18 @@
-# Birthday Quest — Stage 10: RPG Polish
+# Birthday Quest — Stage 11: Visual Polish
 
-## Fitur baru
-- Sistem pertarungan turn-based melawan Penjaga Reruntuhan.
-- HP pemain dan musuh, serang, bertahan, dan ramuan.
-- Equipment: Wooden Star dan Moon Blade (terbuka setelah memperoleh Shadow Token); Moon Charm sebagai jimat.
-- Ramuan tersembunyi di Sunflower Village.
-- Sound effects sintetis untuk serangan, item, menu, dan kemenangan (aktif setelah interaksi pengguna).
-- Emote karakter singkat saat mengambil item/menang.
-- Ending hadiah diperbarui dengan pesan ulang tahun yang lebih personal.
+## Peningkatan visual
+- Detail permukaan dan kilau air bergerak di Moonlight Lake.
+- Bayangan lembut di bawah karakter.
+- Aksen ekspresi kecil ketika karakter diam dan emote saat momen spesial.
+- Vignette lembut dan cahaya lokal di area hutan/danau.
+- Cutscene akhir dengan transisi fade, judul dan pesan yang muncul bertahap.
+- Polesan panel dan tombol agar lebih terasa seperti game RPG.
 
-## Lokasi
-- Penjaga Reruntuhan: Whispering Forest, dekat koordinat (18, 20).
-- Ramuan: Sunflower Village, dekat koordinat (34, 7).
-- Dekati lalu tekan A / Space.
+## Fitur yang dipertahankan
+Combat turn-based, equipment, ramuan, puzzle lentera, fishing, achievement, quest journal, dialog bercabang, tiga area, cuaca, musik, save/load, dan hadiah ulang tahun.
+
+## Menjalankan
+Ekstrak folder, jalankan `python -m http.server 8000`, lalu buka `http://localhost:8000`.
 
 ## Catatan
-Combat menggunakan giliran sederhana tanpa animasi sprite khusus; efek suara dibuat dengan Web Audio dan tidak memerlukan file audio eksternal. Progress disimpan lokal pada browser/perangkat yang sama.
+Efek visual dirender secara prosedural di Canvas, sehingga tidak membutuhkan aset pihak ketiga. Ekspresi karakter saat ini berupa aksen/emote overlay, belum berupa rangkaian sprite wajah baru.
