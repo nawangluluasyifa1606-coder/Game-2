@@ -1,0 +1,11 @@
+{
+  "main": {
+    "title": "Jejak Bintang",
+    "required": [
+      "star1",
+      "star2",
+      "star3"
+    ],
+    "description": "Kumpulkan tiga bintang yang tersebar di desa."
+  }
+}
