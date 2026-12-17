@@ -69,7 +69,7 @@ $('next-dialogue').onclick=closeDialogue;
 $('quest-btn').onclick=()=>{refreshQuest();$('quest-panel').classList.remove('hidden');};
 $('close-quest').onclick=()=>$('quest-panel').classList.add('hidden');
 $('action-btn').onclick=interact;
-$('cutscene-next').onclick=()=>{sceneStep++;if(sceneStep===1){$('cutscene-title').textContent='Untuk seseorang yang istimewa';$('cutscene-text').textContent='Di antara semua bintang yang kamu kumpulkan, yang paling berharga adalah setiap kenangan yang kita buat. Semoga hari-harimu selalu punya cahaya, tawa, dan seseorang yang berjalan di sampingmu. Selamat ulang tahun. ♥';$('cutscene-next').textContent='Selesai ♥';}else{$('cutscene').classList.add('hidden');scene='done';toast('Selamat ulang tahun, '+p.name+'!');setEmote('♥');sound('win');}};
+$('cutscene-next').onclick=()=>{sceneStep++;if(sceneStep===1){$('cutscene-title').textContent='Untuk seseorang yang istimewa';$('cutscene-text').textContent='Di antara semua bintang yang kamu kumpulkan, yang paling berharga adalah setiap kenangan yang kita buat. Semoga hari-harimu selalu punya cahaya, tawa, dan seseorang yang berjalan di sampingmu. Selamat ulang tahun. ♥';$('cutscene-next').textContent='Selesai ♥';}else{$('cutscene').classList.add('hidden');$('cutscene').classList.remove('finale');scene='done';toast('Selamat ulang tahun, '+p.name+'!');setEmote('♥');sound('win');}};
 document.querySelectorAll('[data-dir]').forEach(b=>{let d=b.dataset.dir;b.onpointerdown=e=>{e.preventDefault();touch[d]=true;};['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>touch[d]=false));});
 onkeydown=e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '||e.key==='Enter')interact();};onkeyup=e=>keys[e.key.toLowerCase()]=false;
 function solid(x,y){let tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=area.width||ty>=area.height)return true;return(area.obstacles||[]).some(([a,b,w,h])=>tx>=a&&tx<a+w&&ty>=b&&ty<b+h);}
@@ -170,7 +170,7 @@ function interact(){
  const exit=(area.exits||[]).find(e=>p.x/T>=e.x-1&&p.x/T<=e.x+e.w+1&&p.y/T>=e.y-1&&p.y/T<=e.y+e.h+1);
  if(exit)openDialogue('Jalur Perjalanan','Jalur menuju '+exit.label+'. Lewati gerbang bercahaya untuk berpindah area.');
 }
-function startCutscene(){scene='birthday';sceneStep=0;sound('win');$('cutscene-title').textContent='Kamu berhasil!';$('cutscene-text').textContent='Tiga bintang telah menuntunmu ke sebuah hadiah. Ada kejutan kecil yang menunggu di dalamnya.';$('cutscene-next').textContent='Buka hadiah ♥';$('cutscene').classList.remove('hidden');}
+function startCutscene(){scene='birthday';sceneStep=0;sound('win');$('cutscene').classList.add('finale');$('cutscene-title').textContent='Kamu berhasil!';$('cutscene-text').textContent='Tiga bintang telah menuntunmu ke sebuah hadiah. Ada kejutan kecil yang menunggu di dalamnya.';$('cutscene-next').textContent='Buka hadiah ♥';$('cutscene').classList.remove('hidden');}
 function update(dt){weather.update(dt);ambientTime+=dt;updateMini(dt);if(!started||miniState||scene==='birthday'||!$('dialogue').classList.contains('hidden')||!$('inventory').classList.contains('hidden')||!$('quest-panel').classList.contains('hidden')||!$('achievement-panel').classList.contains('hidden')||!$('gear-panel').classList.contains('hidden')||combat)return;
  let dx=0,dy=0;if(keys.w||keys.arrowup||touch.up)dy--;if(keys.s||keys.arrowdown||touch.down)dy++;if(keys.a||keys.arrowleft||touch.left)dx--;if(keys.d||keys.arrowright||touch.right)dx++;
  let moving=!!(dx||dy);if(moving){let l=Math.hypot(dx,dy);dx/=l;dy/=l;move(dx*155*dt/1000,dy*155*dt/1000);p.dir=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'up':'down';}
@@ -188,15 +188,44 @@ function draw(){
   if(terrain.complete&&terrain.naturalWidth)g.drawImage(terrain,(idx%4)*32,Math.floor(idx/4)*32,32,32,tx,ty,T,T);
   else{g.fillStyle='#56845b';g.fillRect(tx,ty,T,T);}
  }
+ // Detail pass: animated water glints and tiny ground accents.
+ if(areaId==='lake'){
+  for(let y=0;y<H;y+=32)for(let x=0;x<W;x+=64){
+   let px=(x+Math.sin(ambientTime*.0018+y)*7)%W,py=y+Math.sin(ambientTime*.002+x)*2;
+   g.fillStyle=`rgba(193,224,205,${.08+.12*(.5+.5*Math.sin(ambientTime*.003+x+y))})`;
+   g.fillRect(px,py,18,2);
+  }
+ }
+ for(let y=0;y<H;y+=64)for(let x=0;x<W;x+=64){
+  let xx=(x+((Math.floor(cam.x/64)*17)%64)),yy=(y+((Math.floor(cam.y/64)*11)%64));
+  if((x+y)%3===0){g.fillStyle='rgba(238,222,164,.12)';g.fillRect(xx,yy,2,2);}
+ }
  for(let [x,y,w,h] of area.obstacles||[]){g.fillStyle='#293e36';g.fillRect(x*T-cam.x,y*T-cam.y,w*T,h*T);g.fillStyle='#496b4e';g.fillRect(x*T-cam.x+3,y*T-cam.y+3,w*T-6,5);}
- for(let d of area.decor||[]){let x=(d.x+.5)*T-cam.x,y=(d.y+.5)*T-cam.y;if(d.type==='tree'){g.fillStyle='#254638';g.fillRect(x-18,y-23,36,29);g.fillStyle='#315c40';g.fillRect(x-11,y-31+Math.sin(ambientTime*.002+d.x)*2,22,17);g.fillStyle='#59483a';g.fillRect(x-4,y+5,8,14);}else{g.fillStyle='#e6a7ad';g.fillRect(x-5,y-4+Math.sin(ambientTime*.004+d.x)*2,5,5);g.fillRect(x+2,y-7,5,5);}}
+ for(let d of area.decor||[]){let x=(d.x+.5)*T-cam.x,y=(d.y+.5)*T-cam.y;
+ if(d.type==='tree'){g.fillStyle='#254638';g.fillRect(x-18,y-23,36,29);g.fillStyle='#315c40';g.fillRect(x-11,y-31+Math.sin(ambientTime*.002+d.x)*2,22,17);g.fillStyle='#59483a';g.fillRect(x-4,y+5,8,14);}else{g.fillStyle='#e6a7ad';g.fillRect(x-5,y-4+Math.sin(ambientTime*.004+d.x)*2,5,5);g.fillRect(x+2,y-7,5,5);}}
  for(let e of area.exits||[]){g.fillStyle='#e8c27a';g.fillRect(e.x*T-cam.x,e.y*T-cam.y,e.w*T,e.h*T);g.fillStyle='#fff0bf';g.fillRect(e.x*T-cam.x+5,e.y*T-cam.y+5,e.w*T-10,e.h*T-10);}
  for(let i of items)if(!i.collected){let x=(i.x+.5)*T-cam.x,y=(i.y+.5)*T-cam.y;g.fillStyle=i.id==='gift'?'#e88b9e':'#f6d77f';g.beginPath();g.moveTo(x,y-10);g.lineTo(x+8,y);g.lineTo(x,y+10);g.lineTo(x-8,y);g.fill();g.fillStyle='#fff7d8';g.fillRect(x-2,y-3,4,6);}
  if(area.npc){let x=(area.npc.x+.5)*T-cam.x,y=(area.npc.y+.5)*T-cam.y;if(mira.complete&&mira.naturalWidth)g.drawImage(mira,0,0,32,40,x-24,y-40,48,60);g.fillStyle='white';g.font='13px system-ui';g.textAlign='center';g.fillText(area.npc.name,x,y-47);}
- animator.draw(hero,p.x-cam.x,p.y-cam.y);if(performance.now()<emoteUntil){g.font='20px system-ui';g.textAlign='center';g.fillStyle='#ffe5a3';g.fillText(emote,p.x-cam.x,p.y-cam.y-58);}
+ // Soft pixel shadow grounds the player and NPCs in the world.
+ g.fillStyle='rgba(15,25,22,.28)';g.beginPath();g.ellipse(p.x-cam.x,p.y-cam.y-3,15,5,0,0,Math.PI*2);g.fill();
+ animator.draw(hero,p.x-cam.x,p.y-cam.y);
+ // Subtle face/emotion accent when standing still.
+ if(!keys.w&&!keys.a&&!keys.s&&!keys.d&&!touch.up&&!touch.down&&!touch.left&&!touch.right){
+  g.fillStyle='rgba(255,239,196,.75)';g.fillRect(p.x-cam.x-2,p.y-cam.y-31,2,2);
+ }
+ if(performance.now()<emoteUntil){g.font='20px system-ui';g.textAlign='center';g.fillStyle='#ffe5a3';g.fillText(emote,p.x-cam.x,p.y-cam.y-58);}
  // Ambient fireflies / water shimmer.
  if(areaId==='forest'||areaId==='lake'){for(let i=0;i<12;i++){let x=(i*83+Math.sin(ambientTime*.001+i)*15)%W,y=(i*47+Math.cos(ambientTime*.0014+i)*12)%H;g.fillStyle=`rgba(255,231,150,${.25+.5*(.5+.5*Math.sin(ambientTime*.004+i))})`;g.fillRect(x,y,3,3);}}
  weather.draw(g);
+ // Soft vignette + localized lantern glow; keeps the playfield readable.
+ let vignette=g.createRadialGradient(W/2,H/2,90,W/2,H/2,Math.max(W,H)*.72);
+ vignette.addColorStop(0,'rgba(8,18,25,0)');vignette.addColorStop(1,'rgba(8,18,25,.34)');
+ g.fillStyle=vignette;g.fillRect(0,0,W,H);
+ if(areaId==='lake'||areaId==='forest'){
+  let lx=p.x-cam.x,ly=p.y-cam.y-25,glow=g.createRadialGradient(lx,ly,4,lx,ly,150);
+  glow.addColorStop(0,'rgba(255,225,154,.12)');glow.addColorStop(1,'rgba(255,225,154,0)');
+  g.fillStyle=glow;g.fillRect(0,0,W,H);
+ }
 }
 function loop(t){let dt=Math.min(40,t-last||16);last=t;update(dt);draw();requestAnimationFrame(loop);}
 init().catch(console.error);
