@@ -1,0 +1,9 @@
+{
+  "id": "player",
+  "baseTexture": "player-body",
+  "layers": ["hair", "shirt", "accessory"],
+  "directions": ["down", "up", "left", "right"],
+  "states": ["idle", "walk", "interact"],
+  "frameLayout": { "frameWidth": 16, "frameHeight": 24, "framesPerDirection": 4 },
+  "note": "Contoh skema orisinal. Sesuaikan frame index dengan sprite sheet Birthday Quest."
+}

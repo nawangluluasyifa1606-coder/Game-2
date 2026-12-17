@@ -1,1 +1,9 @@
-
+{
+  "images": {
+    "village-background": { "src": "assets/world/village-background.png" }
+  },
+  "spritesheets": {
+    "player-body": { "src": "assets/characters/player-body.png", "frameWidth": 16, "frameHeight": 24, "endFrame": 31 },
+    "player-hair": { "src": "assets/characters/player-hair.png", "frameWidth": 16, "frameHeight": 24, "endFrame": 31 }
+  }
+}
