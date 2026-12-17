@@ -1,11 +1,24 @@
 {
   "main": {
     "title": "Jejak Bintang",
-    "required": [
-      "star1",
-      "star2",
-      "star3"
-    ],
-    "description": "Kumpulkan tiga bintang yang tersebar di desa."
+    "description": "Kumpulkan tiga bintang, ikuti petunjuk para penjaga, lalu buka hadiah di Moonlight Lake.",
+    "steps": [
+      {
+        "id": "star1",
+        "label": "Temukan bintang di taman desa"
+      },
+      {
+        "id": "star2",
+        "label": "Cari bintang di dekat rumah tua"
+      },
+      {
+        "id": "star3",
+        "label": "Temukan bintang di kebun timur"
+      },
+      {
+        "id": "gift",
+        "label": "Buka hadiah di Moonlight Lake"
+      }
+    ]
   }
 }
